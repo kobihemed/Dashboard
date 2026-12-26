@@ -17,27 +17,30 @@
       --primary-hover: #0284c7;
       --danger: #ef4444;
       --warning: #f59e0b;
-      --radius: 12px;
+      --radius: 14px;
+      --card-size: 300px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 2rem 1.5rem; min-height: 100vh; }
+    body { background-color: var(--bg); color: var(--text); padding: 2rem 1.5rem 3rem; min-height: 100vh; }
 
     header {
-      max-width: 1200px;
-      margin: 0 auto 2.5rem;
+      max-width: 1400px;
+      margin: 0 auto 1.8rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 1.5rem;
+      padding-bottom: 1.4rem;
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand i { font-size: 1.8rem; color: var(--primary); }
     h1 { font-size: 1.6rem; font-weight: 700; }
 
-    .header-controls { display: flex; gap: 10px; align-items: center; }
+    .header-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
     button {
       background: var(--primary);
@@ -56,93 +59,263 @@
     button:hover { background: var(--primary-hover); }
     button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
     button.secondary:hover { background: #334155; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.small-btn { padding: 0.42rem 0.78rem; font-size: 0.84rem; border-radius: 7px; }
+    button.preset-btn {
+      background: #0f172a;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.72rem;
+      font-size: 0.84rem;
+      border-radius: 7px;
+    }
+    button.preset-btn:hover { background: #1e293b; color: var(--text); }
+    button.preset-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    /* סרגל כלי ניהול (גודל וסדר) */
+    .admin-toolbar {
+      display: none;
+      max-width: 1400px;
+      margin: 0 auto 1.8rem;
+      padding: 0.95rem 1.25rem;
+      background: rgba(21, 29, 47, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+    }
+    .admin-toolbar.visible { display: flex; }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .toolbar-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar-label i { color: var(--primary); }
+
+    .size-slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+    }
+    .size-slider-wrap input[type="range"] {
+      width: 140px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .size-value {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .admin-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-hint i { color: var(--primary); }
+
+    /* גריד הריבועים */
     .grid {
-      max-width: 1200px;
+      max-width: 1400px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 1.8rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-size)), 1fr));
+      gap: clamp(1rem, calc(var(--card-size) * 0.05), 1.75rem);
     }
 
     .card {
-      background: var(--card-bg);
+      background: #060911;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
       position: relative;
-      transition: transform 0.2s, box-shadow 0.2s;
+      aspect-ratio: 16 / 10;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, opacity 0.2s ease;
     }
-    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.4); border-color: #3b82f688; }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
 
-    .card-thumb-wrap {
-      width: 100%;
-      height: 170px;
-      background: #060911;
-      position: relative;
-      overflow: hidden;
+    .card.admin-draggable { cursor: grab; }
+    .card.admin-draggable:active { cursor: grabbing; }
+    .card.dragging {
+      opacity: 0.4;
+      transform: scale(0.97);
+      border: 2px dashed var(--primary);
+      box-shadow: none;
     }
-    .card-thumb-wrap img {
+    .card.drag-over {
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 14px 30px rgba(0, 0, 0, 0.45);
+      transform: scale(1.02);
+    }
+
+    .card-anchor {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      text-decoration: none;
+      color: inherit;
+    }
+    .card-anchor:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .card-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.3s;
+      object-position: top center;
+      display: block;
+      transition: transform 0.38s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .card:hover .card-img {
+      transform: scale(1.045);
     }
 
-    .card-content {
-      padding: 1.2rem;
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(7, 11, 20, 0.94) 0%,
+        rgba(7, 11, 20, 0.72) 32%,
+        rgba(7, 11, 20, 0.14) 60%,
+        rgba(7, 11, 20, 0.02) 100%
+      );
       display: flex;
-      flex-direction: column;
-      flex-grow: 1;
-      justify-content: space-between;
+      align-items: flex-end;
+      padding: clamp(0.75rem, calc(var(--card-size) * 0.038), 1.25rem);
+      transition: background 0.25s ease;
     }
+    .card:hover .card-overlay {
+      background: linear-gradient(
+        to top,
+        rgba(7, 11, 20, 0.96) 0%,
+        rgba(7, 11, 20, 0.76) 36%,
+        rgba(7, 11, 20, 0.18) 64%,
+        rgba(7, 11, 20, 0.04) 100%
+      );
+    }
+
     .card-title {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #fff;
-      margin-bottom: 0.5rem;
+      font-size: clamp(0.92rem, calc(0.66rem + var(--card-size) * 0.017), 1.32rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      word-break: break-word;
     }
-    .card-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+
+    .card-open-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(11, 15, 25, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       color: var(--primary);
-      text-decoration: none;
-      font-weight: 500;
-      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
     }
-    .card-link:hover { text-decoration: underline; }
+    .card:hover .card-open-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-drag-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: rgba(11, 15, 25, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--primary);
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      z-index: 6;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
 
     .card-admin-actions {
       position: absolute;
       top: 10px;
       left: 10px;
       display: none;
-      gap: 6px;
-      z-index: 5;
+      gap: 5px;
+      z-index: 6;
     }
     .action-icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 31px;
+      height: 31px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       color: white;
-      transition: transform 0.15s;
+      transition: transform 0.15s, background 0.15s;
       padding: 0;
+      font-size: 0.8rem;
+      backdrop-filter: blur(4px);
     }
-    .action-icon-btn:hover { transform: scale(1.1); }
-    .action-icon-btn.edit-btn { background: rgba(245, 158, 11, 0.95); }
-    .action-icon-btn.delete-btn { background: rgba(239, 68, 68, 0.95); }
+    .action-icon-btn:hover:not(:disabled) { transform: scale(1.1); }
+    .action-icon-btn.move-btn { background: rgba(15, 23, 42, 0.9); color: var(--primary); border-color: rgba(56, 189, 248, 0.4); }
+    .action-icon-btn.move-btn:hover:not(:disabled) { background: rgba(30, 41, 59, 0.98); }
+    .action-icon-btn.edit-btn { background: rgba(245, 158, 11, 0.94); }
+    .action-icon-btn.delete-btn { background: rgba(239, 68, 68, 0.94); }
 
     .modal-overlay {
       display: none;
@@ -228,6 +401,40 @@
       margin-top: 0.5rem;
       display: none;
     }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 0.65rem 1.05rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 1500;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast i { color: var(--primary); }
+
+    @media (max-width: 640px) {
+      body { padding: 1.25rem 1rem 2.5rem; }
+      h1 { font-size: 1.35rem; }
+      .admin-toolbar { padding: 0.85rem 1rem; }
+      .size-slider-wrap input[type="range"] { width: 110px; }
+    }
   </style>
 </head>
 <body>
@@ -246,6 +453,27 @@
       </button>
     </div>
   </header>
+
+  <!-- סרגל שליטה בגודל ובסדר (מוצג במצב ניהול בלבד) -->
+  <section class="admin-toolbar" id="adminToolbar" aria-label="כלי עיצוב וסידור">
+    <div class="toolbar-group">
+      <span class="toolbar-label"><i class="fa-solid fa-expand"></i> גודל ריבועים:</span>
+      <button type="button" class="preset-btn" data-size="210" onclick="setCardSize(210, true)">קטן</button>
+      <button type="button" class="preset-btn" data-size="300" onclick="setCardSize(300, true)">בינוני</button>
+      <button type="button" class="preset-btn" data-size="400" onclick="setCardSize(400, true)">גדול</button>
+      <button type="button" class="preset-btn" data-size="500" onclick="setCardSize(500, true)">ענק</button>
+      <div class="size-slider-wrap">
+        <input type="range" id="cardSizeSlider" min="180" max="520" step="10" value="300" aria-label="גודל ריבועים בפיקסלים" oninput="handleSizeSliderInput(this.value)">
+        <span class="size-value" id="cardSizeValue">300px</span>
+      </div>
+    </div>
+    <div class="toolbar-group">
+      <span class="admin-hint"><i class="fa-solid fa-up-down-left-right"></i> גרור ריבועים או השתמש בחיצים לשינוי סדר</span>
+      <button type="button" class="secondary small-btn" onclick="resetLayoutOrder()" title="אפס לסדר ברירת המחדל">
+        <i class="fa-solid fa-rotate-left"></i> איפוס סדר
+      </button>
+    </div>
+  </section>
 
   <main class="grid" id="projectsGrid">
     <div class="status-text"><i class="fa-solid fa-spinner fa-spin"></i> טוען פרויקטים...</div>
@@ -319,15 +547,155 @@
     </div>
   </div>
 
+  <!-- הודעת סטטוס צפה -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastText"></span>
+  </div>
+
   <script>
     // שים כאן את הכתובת החדשה שתקבל מהפריסה (New deployment)
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIN1BNEvDpcQDLLhejBwy5Hp129RRcVpQ6BRGfucVI3xVrvNrDo17fVlE0fr7d9Zg/exec";
+    const LAYOUT_STORAGE_KEY = "dashboard_layout_settings_v1";
+    const DEFAULT_CARD_SIZE = 300;
+    const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 375'%3E%3Crect width='600' height='375' fill='%23151d2f'/%3E%3Ctext x='50%25' y='48%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='system-ui,sans-serif' font-size='22'%3E%D7%90%D7%99%D7%9F %D7%AA%D7%A6%D7%95%D7%92%D7%94 %D7%9E%D7%A7%D7%93%D7%99%D7%9E%D7%94%3C/text%3E%3C/svg%3E";
 
     let isAdmin = false;
     let adminPassword = "";
+    let rawServerProjects = [];
     let projects = [];
     let detectedImageUrl = "";
     let currentMode = "add";
+
+    let layoutSettings = loadLocalLayoutSettings();
+    let draggedProjectId = null;
+    let isDraggingCard = false;
+    let sizeSaveTimer = null;
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function clampCardSize(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return DEFAULT_CARD_SIZE;
+      return Math.min(520, Math.max(180, Math.round(n / 10) * 10));
+    }
+
+    function loadLocalLayoutSettings() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || "{}");
+        return {
+          order: Array.isArray(parsed.order) ? parsed.order.map(String) : [],
+          cardSize: clampCardSize(parsed.cardSize || DEFAULT_CARD_SIZE)
+        };
+      } catch (e) {
+        return { order: [], cardSize: DEFAULT_CARD_SIZE };
+      }
+    }
+
+    function saveLocalLayoutSettings() {
+      try {
+        localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(layoutSettings));
+      } catch (e) {
+        console.warn("לא ניתן לשמור הגדרות ב-localStorage:", e);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function applyCardSizeUI(size) {
+      const clamped = clampCardSize(size);
+      document.documentElement.style.setProperty('--card-size', clamped + 'px');
+      const slider = document.getElementById('cardSizeSlider');
+      const valueEl = document.getElementById('cardSizeValue');
+      if (slider) slider.value = clamped;
+      if (valueEl) valueEl.textContent = clamped + 'px';
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.size) === clamped);
+      });
+    }
+
+    function setCardSize(size, shouldSave) {
+      const clamped = clampCardSize(size);
+      layoutSettings.cardSize = clamped;
+      applyCardSizeUI(clamped);
+      saveLocalLayoutSettings();
+      if (shouldSave) {
+        persistLayoutToServer("גודל הריבועים נשמר");
+      }
+    }
+
+    function handleSizeSliderInput(val) {
+      const clamped = clampCardSize(val);
+      layoutSettings.cardSize = clamped;
+      applyCardSizeUI(clamped);
+      saveLocalLayoutSettings();
+      clearTimeout(sizeSaveTimer);
+      sizeSaveTimer = setTimeout(() => {
+        persistLayoutToServer("גודל הריבועים נשמר");
+      }, 450);
+    }
+
+    function applyProjectOrder(list) {
+      if (!Array.isArray(list)) return [];
+      const order = Array.isArray(layoutSettings.order) ? layoutSettings.order : [];
+      if (order.length === 0) return list.slice();
+
+      const indexMap = new Map(order.map((id, idx) => [String(id).trim(), idx]));
+      const unordered = [];
+      const ordered = [];
+
+      list.forEach(item => {
+        const key = String(item.id).trim();
+        if (indexMap.has(key)) {
+          ordered.push(item);
+        } else {
+          unordered.push(item);
+        }
+      });
+
+      ordered.sort((a, b) => indexMap.get(String(a.id).trim()) - indexMap.get(String(b.id).trim()));
+      return [...unordered, ...ordered];
+    }
+
+    async function persistLayoutToServer(label) {
+      saveLocalLayoutSettings();
+      if (!isAdmin || !adminPassword) {
+        showToast(label);
+        return;
+      }
+
+      try {
+        const res = await sendApiRequest({
+          action: "save_settings",
+          password: adminPassword,
+          order: layoutSettings.order,
+          cardSize: layoutSettings.cardSize
+        });
+        if (res && res.success) {
+          showToast(label + " בשרת");
+        } else {
+          showToast(label + " בדפדפן זה");
+        }
+      } catch (err) {
+        showToast(label + " בדפדפן זה");
+      }
+    }
 
     async function sendApiRequest(payload) {
       const res = await fetch(SCRIPT_URL, {
@@ -340,6 +708,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      applyCardSizeUI(layoutSettings.cardSize);
       const savedPwd = sessionStorage.getItem("admin_pwd");
       if (savedPwd) {
         adminPassword = savedPwd;
@@ -352,7 +721,27 @@
     async function loadProjects() {
       try {
         const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
-        projects = await res.json();
+        const data = await res.json();
+
+        if (Array.isArray(data)) {
+          rawServerProjects = data;
+        } else if (data && Array.isArray(data.projects)) {
+          rawServerProjects = data.projects;
+          if (data.settings && typeof data.settings === "object") {
+            if (Array.isArray(data.settings.order)) {
+              layoutSettings.order = data.settings.order.map(String);
+            }
+            if (data.settings.cardSize) {
+              layoutSettings.cardSize = clampCardSize(data.settings.cardSize);
+              applyCardSizeUI(layoutSettings.cardSize);
+            }
+            saveLocalLayoutSettings();
+          }
+        } else {
+          rawServerProjects = [];
+        }
+
+        projects = applyProjectOrder(rawServerProjects);
         renderProjects();
       } catch (err) {
         document.getElementById('projectsGrid').innerHTML = '<div class="status-text">שגיאה בטעינת הנתונים מהשרת.</div>';
@@ -366,39 +755,140 @@
         return;
       }
 
-      grid.innerHTML = projects.map(p => `
-        <div class="card">
-          <div class="card-admin-actions" style="display: ${isAdmin ? 'flex' : 'none'};">
-            <button class="action-icon-btn edit-btn" onclick="openProjectModal('edit', '${p.id}')" title="ערוך פרויקט">
-              <i class="fa-solid fa-pen"></i>
-            </button>
-            <button class="action-icon-btn delete-btn" onclick="deleteProject('${p.id}')" title="מחק פרויקט">
-              <i class="fa-solid fa-trash"></i>
-            </button>
-          </div>
-          <div class="card-thumb-wrap">
-            <img src="${p.imageUrl || 'https://via.placeholder.com/600x350?text=No+Preview'}" alt="${p.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/600x350?text=Image+Unavailable'">
-          </div>
-          <div class="card-content">
-            <h2 class="card-title" title="${p.title}">${p.title}</h2>
-            <a href="${p.url}" class="card-link" target="_blank" rel="noopener noreferrer">
-              כניסה לפרויקט <i class="fa-solid fa-arrow-left"></i>
+      grid.innerHTML = projects.map((p, index) => {
+        const safeId = escapeHtml(p.id);
+        const safeTitle = escapeHtml(p.title);
+        const safeUrl = escapeHtml(p.url);
+        const safeImg = escapeHtml(p.imageUrl || FALLBACK_IMAGE);
+        const isFirst = index === 0;
+        const isLast = index === projects.length - 1;
+
+        return `
+          <div class="card ${isAdmin ? 'admin-draggable' : ''}"
+               data-id="${safeId}"
+               ${isAdmin ? 'draggable="true"' : ''}>
+            <div class="card-drag-badge" style="display: ${isAdmin ? 'inline-flex' : 'none'};">
+              <i class="fa-solid fa-grip-vertical"></i>
+            </div>
+            <div class="card-admin-actions" style="display: ${isAdmin ? 'flex' : 'none'};">
+              <button type="button" class="action-icon-btn move-btn" onclick="moveProject(event, '${safeId}', -1)" ${isFirst ? 'disabled' : ''} title="הזז קדימה (ימינה)">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+              <button type="button" class="action-icon-btn move-btn" onclick="moveProject(event, '${safeId}', 1)" ${isLast ? 'disabled' : ''} title="הזז אחורה (שמאלה)">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <button type="button" class="action-icon-btn edit-btn" onclick="openProjectModal('edit', '${safeId}', event)" title="ערוך פרויקט">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" class="action-icon-btn delete-btn" onclick="deleteProject('${safeId}', event)" title="מחק פרויקט">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <a class="card-anchor" href="${safeUrl}" target="_blank" rel="noopener noreferrer" draggable="false" title="${safeTitle}" onclick="if(isDraggingCard) event.preventDefault();">
+              <img class="card-img" src="${safeImg}" alt="${safeTitle}" loading="lazy" draggable="false" onerror="this.onerror=null;this.src=FALLBACK_IMAGE;">
+              ${!isAdmin ? '<span class="card-open-badge" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>' : ''}
+              <div class="card-overlay">
+                <h2 class="card-title">${safeTitle}</h2>
+              </div>
             </a>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      if (isAdmin) {
+        attachDragHandlers();
+      }
+    }
+
+    function attachDragHandlers() {
+      const cards = document.querySelectorAll('#projectsGrid .card');
+      cards.forEach(card => {
+        card.addEventListener('dragstart', (e) => {
+          draggedProjectId = card.dataset.id;
+          isDraggingCard = true;
+          card.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', draggedProjectId);
+          }
+        });
+
+        card.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          if (card.dataset.id !== draggedProjectId) {
+            card.classList.add('drag-over');
+          }
+        });
+
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('drag-over');
+        });
+
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          const targetId = card.dataset.id;
+          if (!draggedProjectId || !targetId || draggedProjectId === targetId) return;
+
+          const fromIdx = projects.findIndex(p => String(p.id).trim() === String(draggedProjectId).trim());
+          const toIdx = projects.findIndex(p => String(p.id).trim() === String(targetId).trim());
+          if (fromIdx === -1 || toIdx === -1) return;
+
+          const [moved] = projects.splice(fromIdx, 1);
+          projects.splice(toIdx, 0, moved);
+          layoutSettings.order = projects.map(p => String(p.id));
+          renderProjects();
+          persistLayoutToServer("סדר הריבועים נשמר");
+        });
+
+        card.addEventListener('dragend', () => {
+          card.classList.remove('dragging');
+          document.querySelectorAll('#projectsGrid .card.drag-over').forEach(el => el.classList.remove('drag-over'));
+          draggedProjectId = null;
+          setTimeout(() => { isDraggingCard = false; }, 60);
+        });
+      });
+    }
+
+    function moveProject(event, projectId, delta) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      const idx = projects.findIndex(p => String(p.id).trim() === String(projectId).trim());
+      if (idx === -1) return;
+      const newIdx = idx + delta;
+      if (newIdx < 0 || newIdx >= projects.length) return;
+
+      const [moved] = projects.splice(idx, 1);
+      projects.splice(newIdx, 0, moved);
+      layoutSettings.order = projects.map(p => String(p.id));
+      renderProjects();
+      persistLayoutToServer("סדר הריבועים נשמר");
+    }
+
+    function resetLayoutOrder() {
+      layoutSettings.order = [];
+      projects = rawServerProjects.slice();
+      renderProjects();
+      persistLayoutToServer("סדר הריבועים אופס");
     }
 
     function updateAdminUI() {
       const addBtn = document.getElementById('addBtn');
       const toggleBtn = document.getElementById('adminToggle');
+      const toolbar = document.getElementById('adminToolbar');
 
       if (isAdmin) {
         addBtn.style.display = 'inline-flex';
         toggleBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> צא מניהול';
+        toolbar.classList.add('visible');
+        applyCardSizeUI(layoutSettings.cardSize);
       } else {
         addBtn.style.display = 'none';
         toggleBtn.innerHTML = '<i class="fa-solid fa-lock"></i> מצב ניהול';
+        toolbar.classList.remove('visible');
       }
       renderProjects();
     }
@@ -457,7 +947,11 @@
       }
     }
 
-    function openProjectModal(mode, projectId = null) {
+    function openProjectModal(mode, projectId = null, event = null) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
       currentMode = mode;
       document.getElementById('projectModal').style.display = 'flex';
       document.getElementById('projImgFile').value = "";
@@ -598,7 +1092,11 @@
       }
     }
 
-    async function deleteProject(id) {
+    async function deleteProject(id, event = null) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
       if (!confirm("האם אתה בטוח שברצונך למחוק פרויקט זה?")) return;
 
       try {
@@ -608,6 +1106,8 @@
           id: id
         });
         if (result.success) {
+          layoutSettings.order = layoutSettings.order.filter(itemId => String(itemId).trim() !== String(id).trim());
+          saveLocalLayoutSettings();
           loadProjects();
         } else {
           alert("שגיאה במחיקה: " + result.error);
