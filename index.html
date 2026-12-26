@@ -559,8 +559,8 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIN1BNEvDpcQDLLhejBwy5Hp129RRcVpQ6BRGfucVI3xVrvNrDo17fVlE0fr7d9Zg/exec";
     const LAYOUT_STORAGE_KEY = "dashboard_layout_settings_v1";
     const DEFAULT_CARD_SIZE = 300;
-    const DEFAULT_THUMB_VERSIONS = {
-      "https://kobihemed.github.io/uploadpage/": "20261226-light"
+    const CUSTOM_PREVIEW_IMAGES = {
+      "https://kobihemed.github.io/uploadpage/": "./uploadpage-preview.jpg"
     };
     const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 375'%3E%3Crect width='600' height='375' fill='%23151d2f'/%3E%3Ctext x='50%25' y='48%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='system-ui,sans-serif' font-size='22'%3E%D7%90%D7%99%D7%9F %D7%AA%D7%A6%D7%95%D7%92%D7%94 %D7%9E%D7%A7%D7%93%D7%99%D7%9E%D7%94%3C/text%3E%3C/svg%3E";
 
@@ -624,14 +624,27 @@
       const baseImg = project && project.imageUrl ? String(project.imageUrl) : "";
       const projectId = project ? String(project.id).trim() : "";
       const customVersion = layoutSettings.thumbVersions && layoutSettings.thumbVersions[projectId];
-      const defaultVersion = project && project.url ? DEFAULT_THUMB_VERSIONS[normalizeUrlKey(project.url)] : "";
-      const versionTag = customVersion || defaultVersion;
+      const localPreview = project && project.url ? CUSTOM_PREVIEW_IMAGES[normalizeUrlKey(project.url)] : "";
 
-      if (versionTag && project && project.url && (!baseImg || baseImg.includes("api.microlink.io"))) {
-        const freshUrl = buildVersionedMicrolinkUrl(project.url, versionTag);
+      if (customVersion && project && project.url && (!baseImg || baseImg.includes("api.microlink.io"))) {
+        const freshUrl = buildVersionedMicrolinkUrl(project.url, customVersion);
         if (freshUrl) return freshUrl;
       }
+      if (localPreview && (!baseImg || baseImg.includes("api.microlink.io"))) {
+        return localPreview;
+      }
       return baseImg || FALLBACK_IMAGE;
+    }
+
+    function handleCardImageError(imgEl) {
+      const fallbackUrl = imgEl.getAttribute('data-fallback');
+      if (fallbackUrl && imgEl.src !== fallbackUrl) {
+        imgEl.removeAttribute('data-fallback');
+        imgEl.src = fallbackUrl;
+        return;
+      }
+      imgEl.onerror = null;
+      imgEl.src = FALLBACK_IMAGE;
     }
 
     async function refreshProjectThumbnail(event, projectId) {
@@ -832,7 +845,9 @@
         const safeId = escapeHtml(p.id);
         const safeTitle = escapeHtml(p.title);
         const safeUrl = escapeHtml(p.url);
-        const safeImg = escapeHtml(resolveProjectImageUrl(p));
+        const resolvedImg = resolveProjectImageUrl(p);
+        const safeImg = escapeHtml(resolvedImg);
+        const fallbackAttr = (p.imageUrl && p.imageUrl !== resolvedImg) ? ` data-fallback="${escapeHtml(p.imageUrl)}"` : '';
         const isFirst = index === 0;
         const isLast = index === projects.length - 1;
 
@@ -861,7 +876,7 @@
               </button>
             </div>
             <a class="card-anchor" href="${safeUrl}" target="_blank" rel="noopener noreferrer" draggable="false" title="${safeTitle}" onclick="if(isDraggingCard) event.preventDefault();">
-              <img class="card-img" src="${safeImg}" alt="${safeTitle}" loading="lazy" draggable="false" onerror="this.onerror=null;this.src=FALLBACK_IMAGE;">
+              <img class="card-img" src="${safeImg}"${fallbackAttr} alt="${safeTitle}" loading="lazy" draggable="false" onerror="handleCardImageError(this)">
               ${!isAdmin ? '<span class="card-open-badge" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>' : ''}
               <div class="card-overlay">
                 <h2 class="card-title">${safeTitle}</h2>
